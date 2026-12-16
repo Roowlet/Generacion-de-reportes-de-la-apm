@@ -136,6 +136,9 @@ type ViewTransitionDocument = Document & {
               <span class="hidden min-w-0 flex-col gap-1 text-[var(--sys-color-text-brand-white)] md:flex">
                 <strong class="truncate text-sm font-bold leading-none" siafTooltip>{{ userName }}</strong>
                 <span class="max-w-[200px] truncate text-xs uppercase leading-none" siafTooltip>{{ officeName }}</span>
+                @if (roleName) {
+                  <span class="max-w-[200px] truncate text-xs leading-none opacity-90" siafTooltip>{{ roleName }}</span>
+                }
               </span>
               <siaf-icon class="hidden shrink-0 md:block" name="keyboard_arrow_down" [size]="24" />
             </button>
@@ -235,6 +238,8 @@ export class NavbarComponent {
   @Input() initials = 'JP';
   @Input() userName = 'Juan Doe Perez Perez';
   @Input() officeName = 'Office name';
+  /** Rol del perfil activo; si viene vacío no se muestra. */
+  @Input() roleName = '';
   @Input() showMenu = true;
   @Input() showNotifications = true;
   @Input() showProfile = true;

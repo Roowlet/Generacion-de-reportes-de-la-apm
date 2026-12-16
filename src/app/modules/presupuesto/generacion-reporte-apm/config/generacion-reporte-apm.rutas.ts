@@ -9,3 +9,9 @@ export const PROCESS_ROUTE = '/procesos/generacion-reporte-apm';
 export const PROCESS_ID = 'generacion-reporte-apm-configuracion';
 
 export const PROCESO_NOMBRE = 'Generación de reporte APM';
+
+/** Pantalla «Consultas y reportes» del reporte de la APM (solo rol visualizador de consultas). */
+export const CONSULTAS_ROUTE = '/procesos/generacion-reporte-apm/consultas';
+
+/** Hoja del árbol de procesos que abre la pantalla de consultas (para las migas de pan). */
+export const CONSULTAS_PROCESS_ID = 'generacion-reporte-apm-consultas';

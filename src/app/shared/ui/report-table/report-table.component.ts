@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 
+import { IconComponent } from '../icon/icon.component';
+
 export interface ReportTableColumn {
   key: string;
   label: string;
@@ -11,8 +13,13 @@ export interface ReportTableColumn {
   width?: number;
   /** Queda fija a la derecha al desplazar la tabla (Figma «Fixed»). Solo la última columna. */
   fixed?: boolean;
-  /** `link` pinta el valor como enlace y emite `linkClicked` al pulsarlo. */
-  kind?: 'text' | 'link';
+  /**
+   * Cómo se pinta el valor de la celda:
+   * - `link`: enlace azul que emite `linkClicked` al pulsarlo.
+   * - `document`: ícono PDF + el nombre del archivo (lista de documentos generados).
+   * - `actions`: íconos de solo presentación (ver y descargar), sin acción, alineados a la derecha.
+   */
+  kind?: 'text' | 'link' | 'document' | 'actions';
 }
 
 export type ReportTableRow = Record<string, string>;
@@ -31,7 +38,7 @@ interface CeldaCabecera {
 /**
  * Tabla de datos de un reporte (Guía de Estructura de Pantallas, «Tabla de datos detallada»): cabecera gris en dos
  * niveles cuando las columnas tienen `group` (el grupo centrado arriba y cada columna debajo), filas de al menos 48 px
- * que pasan a dos líneas si el texto no entra, importes alineados a la derecha, valores `link` en azul y la última
+ * que pasan a dos líneas si el texto no entra, importes alineados a la derecha, valores `link` en azul, celdas `document` con ícono PDF + nombre y una columna `actions` con íconos de solo presentación (ver/descargar), y la última
  * columna fija a la derecha con sombra al desplazar horizontalmente. La cabecera queda fija al desplazar vertical
  * (480 px de alto máximo, 320 px en móvil).
  *
@@ -67,6 +74,7 @@ interface CeldaCabecera {
 @Component({
   selector: 'siaf-report-table',
   standalone: true,
+  imports: [IconComponent],
   host: { class: 'block min-w-0' },
   template: `
     <div
@@ -125,16 +133,34 @@ interface CeldaCabecera {
                   [style.width.px]="columna.width ?? null"
                   [style.min-width.px]="columna.width ?? null"
                 >
-                  @if (columna.kind === 'link' && fila[columna.key]) {
-                    <button
-                      class="rounded-siaf-sm text-left font-medium text-[var(--sys-color-text-brand-primary)] underline-offset-2 hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sys-color-border-states-focus)]"
-                      type="button"
-                      (click)="linkClicked.emit({ row: fila, column: columna })"
-                    >
+                  @switch (columna.kind) {
+                    @case ('link') {
+                      @if (fila[columna.key]) {
+                        <button
+                          class="rounded-siaf-sm text-left font-medium text-[var(--sys-color-text-brand-primary)] underline-offset-2 hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sys-color-border-states-focus)]"
+                          type="button"
+                          (click)="linkClicked.emit({ row: fila, column: columna })"
+                        >
+                          {{ fila[columna.key] }}
+                        </button>
+                      }
+                    }
+                    @case ('document') {
+                      <span class="inline-flex items-center gap-siaf-xs">
+                        <siaf-icon class="shrink-0 text-[var(--sys-color-text-neutral-medium)]" name="picture_as_pdf" [size]="20" aria-hidden="true" />
+                        <span class="min-w-0 truncate">{{ fila[columna.key] }}</span>
+                      </span>
+                    }
+                    @case ('actions') {
+                      <!-- Solo presentación (como el diseño): se ven pero no son clickeables. -->
+                      <span class="flex items-center justify-end gap-siaf-md text-[var(--sys-color-text-neutral-medium)]">
+                        <siaf-icon name="visibility" [size]="20" aria-hidden="true" />
+                        <siaf-icon name="download" [size]="20" aria-hidden="true" />
+                      </span>
+                    }
+                    @default {
                       {{ fila[columna.key] }}
-                    </button>
-                  } @else {
-                    {{ fila[columna.key] }}
+                    }
                   }
                 </td>
               }

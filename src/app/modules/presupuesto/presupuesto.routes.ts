@@ -11,6 +11,15 @@ export const PRESUPUESTO_ROUTES: Routes = [
       ),
   },
   {
+    // «Consultas y reportes» del reporte de la APM: solo el rol visualizador de consultas.
+    path: 'procesos/generacion-reporte-apm/consultas',
+    loadComponent: () =>
+      import('./generacion-reporte-apm/pages/consultas/generacion-reporte-apm-consultas.component').then(
+        (m) => m.GeneracionReporteApmConsultasComponent,
+      ),
+    data: { roles: ['consultas_viewer'], permissions: ['document.read'] },
+  },
+  {
     // La ruta base del proceso redirige a la solicitud (no hay página de Documentos y registros).
     path: 'procesos/modificacion-apm',
     pathMatch: 'full',

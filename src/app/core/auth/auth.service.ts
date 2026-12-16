@@ -178,6 +178,7 @@ export class AuthService {
     this.currentUser.setUser({
       name: p.usuarioNombre ?? p.rol,
       office: buildOfficeLabel(p),
+      rol: p.rol ?? null,
       entidadId: p.entidadId ?? null,
       entidadSiglas: p.entidadSiglas ?? null,
       entidadCodigo: p.entidadCodigo ?? null,
