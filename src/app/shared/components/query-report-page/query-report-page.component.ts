@@ -8,6 +8,7 @@ import type {
   QueryReportResult,
   QueryReportRow,
 } from '../../types/query-report.types';
+import { AlertComponent } from '../../ui/alert/alert.component';
 import { BarChartComponent } from '../../ui/bar-chart/bar-chart.component';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { ButtonGroupItem, ButtonsGroupComponent } from '../../ui/buttons-group/buttons-group.component';
@@ -131,6 +132,7 @@ let siguienteId = 0;
   selector: 'siaf-query-report-page',
   standalone: true,
   imports: [
+    AlertComponent,
     BarChartComponent,
     ButtonComponent,
     ButtonsGroupComponent,
@@ -186,7 +188,7 @@ let siguienteId = 0;
               <div class="flex flex-wrap items-center gap-siaf-md">
                 @if (configuracion().charts) {
                   <siaf-buttons-group
-                    [items]="opcionesVista"
+                    [items]="opcionesVista()"
                     [value]="vistaActiva()"
                     [iconOnly]="true"
                     ariaLabel="Vista del resultado"
@@ -198,7 +200,7 @@ let siguienteId = 0;
                   label="Exportar"
                   icon="open_in_new"
                   density="standard"
-                  [items]="opcionesExportacion"
+                  [items]="opcionesExportacion()"
                   [menuWidth]="200"
                   [disabled]="loading || !filasFiltradas().length"
                   (selected)="exportar($event)"
@@ -309,6 +311,18 @@ let siguienteId = 0;
                   <siaf-table-skeleton [columns]="4" [rows]="6" ariaLabel="Cargando las gráficas" />
                 }
               } @else {
+                @if (configuracion().resultBanner; as banner) {
+                  <!-- Todo el texto hereda el azul del tono info (como el diseño); el enlace solo va en negrita. -->
+                  <siaf-alert tone="info" [title]="banner.title" [leadingIcon]="true" data-banner-resultado>
+                    <span class="text-xs leading-[normal]">
+                      {{ banner.text }}
+                      @if (banner.linkText) {
+                        <span class="font-bold">{{ banner.linkText }}</span>
+                      }
+                    </span>
+                  </siaf-alert>
+                }
+
                 @if (resultado()?.summary; as resumen) {
                   <siaf-report-summary-card
                     [label]="resumen.label"
@@ -424,21 +438,28 @@ export class QueryReportPageComponent {
   readonly opcionesTamano = [10, 25, 50, 100];
   readonly idTitulo = `siaf-consulta-resultado-${++siguienteId}`;
 
-  /** Figma 22715:21316: `info` para la tabla e `insert_chart` para las gráficas; la etiqueta va en el tooltip. */
-  readonly opcionesVista: ButtonGroupItem[] = [
+  /**
+   * Figma 22715:21316: `info` para la tabla e `insert_chart` para las gráficas; la etiqueta va en el tooltip. Con
+   * `charts.selectorReadonly`, el botón de gráficas queda `locked`: se ve pero no es clickeable (la vista sigue en datos).
+   */
+  readonly opcionesVista = computed<ButtonGroupItem[]>(() => [
     { label: 'Vista de datos', value: 'datos', icon: 'info' },
-    { label: 'Vista de gráficas', value: 'graficas', icon: 'insert_chart' },
-  ];
+    { label: 'Vista de gráficas', value: 'graficas', icon: 'insert_chart', locked: this.configuracion().charts?.selectorReadonly ?? false },
+  ]);
 
   /**
    * Figma «Opciones de tabla» (22402:16485). Material Icons no trae los archivos XLS y PDF del Figma: Excel usa
    * `table_view`, como el resto del kit, y PDF `picture_as_pdf`; CSV es el `table_chart` del Figma.
    */
-  readonly opcionesExportacion: IconDropdownMenuItem[] = [
-    { label: 'Excel', value: 'excel', icon: 'table_view' },
-    { label: 'CSV', value: 'csv', icon: 'table_chart' },
-    { label: 'PDF', value: 'pdf', icon: 'picture_as_pdf' },
-  ];
+  readonly opcionesExportacion = computed<IconDropdownMenuItem[]>(() => {
+    const todas: IconDropdownMenuItem[] = [
+      { label: 'Excel', value: 'excel', icon: 'table_view' },
+      { label: 'CSV', value: 'csv', icon: 'table_chart' },
+      { label: 'PDF', value: 'pdf', icon: 'picture_as_pdf' },
+    ];
+    const permitidos = this.configuracion().exportFormats;
+    return permitidos ? todas.filter((o) => permitidos.includes(o.value as QueryReportExportFormat)) : todas;
+  });
 
   /** Sin `charts` en la configuración no hay selector y siempre se ve la tabla. */
   readonly vistaActiva = computed<QueryReportView>(() => (this.configuracion().charts ? this.vista() : 'datos'));

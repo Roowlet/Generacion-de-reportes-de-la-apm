@@ -9,6 +9,8 @@ export interface ButtonGroupItem {
   value: string;
   /** Ícono de Material Icons antes del texto; con `iconOnly` en el grupo va solo, y la etiqueta pasa al nombre y al tooltip. */
   icon?: string;
+  /** La opción se ve igual que una inactiva pero no responde al clic (no se puede elegir). No es lo mismo que deshabilitar: no se grisa. */
+  locked?: boolean;
 }
 
 /**
@@ -25,6 +27,7 @@ export interface ButtonGroupItem {
  * - Con `icon` en cada opción e `iconOnly` para un selector de vista compacto, como «Vista de datos | Vista de
  *   gráficas» del resultado de `siaf-query-report-page` (Guía de Estructura de Pantallas, nodo 22715:21316): la
  *   etiqueta nombra el botón y aparece en el tooltip.
+ * - `locked` en una opción cuando debe verse pero no poder elegirse (no se grisa como `disabled`): el clic no hace nada.
  * @evitar
  * - Para elegir un valor dentro de un formulario: usar `siaf-radio-group` (con `[inline]` para Si/No) o
  *   `siaf-select-options`.
@@ -63,10 +66,11 @@ export interface ButtonGroupItem {
           class="relative flex items-center justify-center gap-siaf-xs min-h-[40px] px-4 py-2 border text-sm transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sys-color-border-states-active)]"
           [ngClass]="[getItemClass(item, i), getRadiusClass(i)]"
           [attr.aria-pressed]="item.value === value"
+          [attr.aria-disabled]="item.locked ? true : null"
           [attr.aria-label]="soloIcono(item) ? item.label : null"
           [siafTooltip]="soloIcono(item) ? item.label : ''"
           [tooltipMode]="soloIcono(item) ? 'always' : 'truncated'"
-          (click)="select(item.value)"
+          (click)="select(item)"
         >
           @if (item.icon) {
             <siaf-icon [name]="item.icon" [size]="24" />
@@ -106,13 +110,26 @@ export class ButtonsGroupComponent {
     return this.iconOnly && !!item.icon;
   }
 
-  select(val: string): void {
-    this.value = val;
-    this.valueChange.emit(val);
+  select(item: ButtonGroupItem): void {
+    // Una opción bloqueada se ve pero no responde al clic: no cambia el valor ni emite.
+    if (item.locked) return;
+    this.value = item.value;
+    this.valueChange.emit(item.value);
   }
 
   getItemClass(item: ButtonGroupItem, _index: number): string {
     const isActive = item.value === this.value;
+
+    // Bloqueada: misma apariencia que una inactiva, pero con cursor normal (no sugiere clic) y sin hover.
+    if (item.locked) {
+      return [
+        'border-[var(--sys-color-border-states-enabled)]',
+        'bg-[var(--sys-color-bg-states-light-enabled)]',
+        'text-[var(--sys-color-text-neutral-medium)]',
+        'font-medium',
+        'cursor-default',
+      ].join(' ');
+    }
 
     if (isActive) {
       return [

@@ -2129,7 +2129,7 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
         "descripcion": null
       }
     ],
-    "usar": "- Para alternar sub-vistas excluyentes de una misma sección, como «Tipo de asiento de ajuste» y «Clases de ajustes y\n  Detalles de ajustes» en la pestaña Registros de la bandeja del catálogo de ajuste.\n- Para filtros o modos rápidos de pocas opciones cortas que se aplican al instante, como «Todos | Igual en oscuro |\n  Fuera de Figma» en los colores y la variante y el tamaño de los íconos, en los fundamentos del `/ui-kit`.\n- Con `icon` en cada opción e `iconOnly` para un selector de vista compacto, como «Vista de datos | Vista de\n  gráficas» del resultado de `siaf-query-report-page` (Guía de Estructura de Pantallas, nodo 22715:21316): la\n  etiqueta nombra el botón y aparece en el tooltip.",
+    "usar": "- Para alternar sub-vistas excluyentes de una misma sección, como «Tipo de asiento de ajuste» y «Clases de ajustes y\n  Detalles de ajustes» en la pestaña Registros de la bandeja del catálogo de ajuste.\n- Para filtros o modos rápidos de pocas opciones cortas que se aplican al instante, como «Todos | Igual en oscuro |\n  Fuera de Figma» en los colores y la variante y el tamaño de los íconos, en los fundamentos del `/ui-kit`.\n- Con `icon` en cada opción e `iconOnly` para un selector de vista compacto, como «Vista de datos | Vista de\n  gráficas» del resultado de `siaf-query-report-page` (Guía de Estructura de Pantallas, nodo 22715:21316): la\n  etiqueta nombra el botón y aparece en el tooltip.\n- `locked` en una opción cuando debe verse pero no poder elegirse (no se grisa como `disabled`): el clic no hace nada.",
     "evitar": "- Para elegir un valor dentro de un formulario: usar `siaf-radio-group` (con `[inline]` para Si/No) o\n  `siaf-select-options`.\n- Para las vistas principales de una pantalla (Documentos / Registros, Detalle / Historial): usar `siaf-records-tabs`\n  o `siaf-tabs`.\n- Para acciones independientes (Grabar, Cancelar): usar `siaf-button` sueltos.\n- Con muchas opciones o textos largos: usar `siaf-filter-pill` o `siaf-select-options`.",
     "teclado": "- **Tab**: pasa por cada opción del grupo (todas entran en el orden de tabulación; no hay navegación con flechas).\n- **Enter / Espacio**: eligen la opción enfocada y emiten `valueChange`.",
     "accesibilidad": "- **4.1.2 Nombre, función y valor (A)**: cada opción es un `<button>` nativo con `aria-pressed` según esté elegida,\n  dentro de un `role=\"group\"` nombrado con `ariaLabel`; con `iconOnly`, el botón se llama como su etiqueta.\n- **1.1.1 Contenido no textual (A)**: con `iconOnly` el ícono es decorativo y la etiqueta va en `aria-label` y en el\n  tooltip.\n- **2.1.1 Teclado (A)**: Tab llega a cada opción y Enter o Espacio la eligen.\n- **2.4.7 Foco visible (AA)**: contorno de 2 px con separación de 2 px (`focus-visible:outline`).\n- **1.4.3 Contraste mínimo (AA)**: inactivas `text-neutral-medium` (en claro su fondo `bg-states-light-enabled` es\n  transparente: 14.53:1 sobre la superficie); activa `text-neutral-activated` sobre la capa azul\n  `bg-states-light-activated`.\n- **1.4.1 Uso del color (A)**: la activa además va en negrita (`font-bold`); con `iconOnly` no hay texto que marcar y\n  la distinguen el borde y la capa azul, además de `aria-pressed`.\n- **Pendiente · 1.4.11 Contraste no textual (AA)**: el contorno de foco usa `border-states-active`: 8.79:1 en claro,\n  pero 2.02:1 en oscuro.\n- **2.5.8 Tamaño del objetivo (AA)**: cada opción mide al menos 40 px de alto.",
@@ -2139,6 +2139,7 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
         "group"
       ],
       "atributos": [
+        "aria-disabled",
         "aria-label",
         "aria-pressed"
       ]
@@ -7842,6 +7843,13 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
         "descripcion": null
       },
       {
+        "nombre": "roleName",
+        "tipo": "string",
+        "porDefecto": "''",
+        "requerida": false,
+        "descripcion": "Rol del perfil activo; si viene vacío no se muestra."
+      },
+      {
         "nombre": "showMenu",
         "tipo": "boolean",
         "porDefecto": "true",
@@ -9107,7 +9115,7 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
         "descripcion": null
       }
     ],
-    "usar": "- Desde «Parámetros» de `siaf-query-report-page`, que le pasa los `fields` de su configuración y los valores\n  aplicados.\n- `select-multiple` para criterios con varias opciones (entidades, fuentes de financiamiento): la lista trae\n  casillas y «Seleccionar todo».",
+    "usar": "- Desde «Parámetros» de `siaf-query-report-page`, que le pasa los `fields` de su configuración y los valores\n  aplicados.\n- `select-multiple` para criterios con varias opciones (entidades, fuentes de financiamiento): la lista trae\n  casillas y «Seleccionar todo».\n- Un campo con `visibleWhen` aparece solo cuando otro campo tiene cierto valor (ej. «Estructura» solo con «Tipo de\n  reporte» = detallado); mientras no se cumple no se pinta, no exige valor ni se aplica.",
     "evitar": "- Para refinar un resultado ya consultado (condiciones, agrupar): eso es «Filtros avanzados».\n- Para elegir registros de un catálogo largo con búsqueda: usar `siaf-selection-side-nav`.\n- Para filtrar una grilla con píldoras: usar `siaf-filter-pill`.",
     "teclado": "- **Tab**: al abrir, el foco entra en la X; recorre los campos, «Limpiar todo» y «Aplicar consulta», y da la vuelta\n  sin salir del panel.\n- **Escape**: cierra el panel sin aplicar (emite `closed`) y el foco vuelve al botón que lo abrió; con una lista\n  abierta, Escape cierra primero la lista.\n- **Enter / Espacio**: en «Aplicar consulta», emite `applied` con los valores y cierra.",
     "accesibilidad": "- **4.1.2 Nombre, función y valor (A)**: `role=\"dialog\"` con `aria-modal=\"true\"` y `aria-labelledby` al título; la X\n  se llama «Cerrar» más el título.\n- **2.4.3 Orden del foco (A)**: con `siafFoco`, al abrir lleva el foco a la X y al cerrar lo devuelve al botón que lo\n  abrió.\n- **2.1.2 Sin trampas de teclado (A)**: Tab queda dentro mientras está abierto, pero Escape siempre lo cierra.\n- **3.3.2 Etiquetas o instrucciones (A)**: cada campo lleva su etiqueta y el asterisco de obligatorio; «Aplicar\n  consulta» queda deshabilitado hasta completarlos.\n- **1.3.1 Información y relaciones (A)**: el título es un `h2` y los campos van en el orden en que se leen.\n- **2.4.7 Foco visible (AA)**: la X muestra el contorno de 2 px `border-states-focus`; los campos y botones siguen su\n  componente.",
@@ -9364,6 +9372,7 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
     ],
     "usa": [
       "message-box",
+      "siaf-alert",
       "siaf-bar-chart",
       "siaf-button",
       "siaf-buttons-group",
@@ -9897,7 +9906,7 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
     "capa": "ui",
     "importacion": "@siaf/ui/report-table/report-table.component",
     "archivo": "src/app/shared/ui/report-table/report-table.component.ts",
-    "descripcion": "Tabla de datos de un reporte (Guía de Estructura de Pantallas, «Tabla de datos detallada»): cabecera gris en dos\nniveles cuando las columnas tienen `group` (el grupo centrado arriba y cada columna debajo), filas de al menos 48 px\nque pasan a dos líneas si el texto no entra, importes alineados a la derecha, valores `link` en azul y la última\ncolumna fija a la derecha con sombra al desplazar horizontalmente. La cabecera queda fija al desplazar vertical\n(480 px de alto máximo, 320 px en móvil).\n\nNo pagina, no filtra ni ordena: recibe las filas de la página visible.",
+    "descripcion": "Tabla de datos de un reporte (Guía de Estructura de Pantallas, «Tabla de datos detallada»): cabecera gris en dos\nniveles cuando las columnas tienen `group` (el grupo centrado arriba y cada columna debajo), filas de al menos 48 px\nque pasan a dos líneas si el texto no entra, importes alineados a la derecha, valores `link` en azul, celdas `document` con ícono PDF + nombre y una columna `actions` con íconos de solo presentación (ver/descargar), y la última\ncolumna fija a la derecha con sombra al desplazar horizontalmente. La cabecera queda fija al desplazar vertical\n(480 px de alto máximo, 320 px en móvil).\n\nNo pagina, no filtra ni ordena: recibe las filas de la página visible.",
     "usaSesion": false,
     "proyectaContenido": false,
     "entradas": [
@@ -9960,6 +9969,7 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
         "status"
       ],
       "atributos": [
+        "aria-hidden",
         "aria-label"
       ]
     },
@@ -10009,6 +10019,7 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
       {
         "token": "--sys-gap-base-md",
         "via": [
+          "gap-siaf-md",
           "px-siaf-md"
         ]
       },
@@ -10025,6 +10036,12 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
         ]
       },
       {
+        "token": "--sys-gap-base-xs",
+        "via": [
+          "gap-siaf-xs"
+        ]
+      },
+      {
         "token": "--sys-radius-sm",
         "via": [
           "rounded-siaf-sm"
@@ -10038,7 +10055,9 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
         ]
       }
     ],
-    "usa": [],
+    "usa": [
+      "siaf-icon"
+    ],
     "sinUso": false
   },
   {

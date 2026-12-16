@@ -27,6 +27,8 @@ let siguienteId = 0;
  *   aplicados.
  * - `select-multiple` para criterios con varias opciones (entidades, fuentes de financiamiento): la lista trae
  *   casillas y «Seleccionar todo».
+ * - Un campo con `visibleWhen` aparece solo cuando otro campo tiene cierto valor (ej. «Estructura» solo con «Tipo de
+ *   reporte» = detallado); mientras no se cumple no se pinta, no exige valor ni se aplica.
  * @evitar
  * - Para refinar un resultado ya consultado (condiciones, agrupar): eso es «Filtros avanzados».
  * - Para elegir registros de un catálogo largo con búsqueda: usar `siaf-selection-side-nav`.
@@ -84,7 +86,7 @@ let siguienteId = 0;
 
           <div class="min-h-0 flex-1 overflow-y-auto px-siaf-md pb-siaf-md pt-siaf-sm">
             <div class="flex flex-col gap-siaf-lg">
-              @for (campo of fields; track campo.key) {
+              @for (campo of camposVisibles(); track campo.key) {
                 @switch (campo.type) {
                   @case ('date') {
                     <siaf-date-time-picker
@@ -154,8 +156,22 @@ export class QueryParametersPanelComponent implements OnChanges {
   private readonly borrador = signal<QueryReportParameters>({});
   private readonly campos = signal<readonly QueryReportParameterField[]>([]);
 
-  readonly hayValores = computed(() => Object.values(this.borrador()).some((v) => tieneValor(v)));
-  readonly completo = computed(() => this.hayValores() && this.campos().every((c) => !c.required || tieneValor(this.borrador()[c.key])));
+  /** Campos que corresponde mostrar según el borrador (resuelve `visibleWhen`). */
+  readonly camposVisibles = computed(() => this.campos().filter((c) => this.esVisible(c, this.borrador())));
+  /** Claves visibles, para no contar ni aplicar los campos ocultos. */
+  private readonly clavesVisibles = computed(() => new Set(this.camposVisibles().map((c) => c.key)));
+
+  readonly hayValores = computed(() =>
+    this.camposVisibles().some((c) => tieneValor(this.borrador()[c.key])),
+  );
+  readonly completo = computed(
+    () => this.hayValores() && this.camposVisibles().every((c) => !c.required || tieneValor(this.borrador()[c.key])),
+  );
+
+  private esVisible(campo: QueryReportParameterField, valores: QueryReportParameters): boolean {
+    const cond = campo.visibleWhen;
+    return !cond || valores[cond.field] === cond.equals;
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if ('fields' in changes) this.campos.set(this.fields);
@@ -185,7 +201,10 @@ export class QueryParametersPanelComponent implements OnChanges {
 
   aplicar(): void {
     if (!this.completo()) return;
-    const valores = Object.fromEntries(Object.entries(this.borrador()).filter(([, v]) => tieneValor(v)));
+    const visibles = this.clavesVisibles();
+    const valores = Object.fromEntries(
+      Object.entries(this.borrador()).filter(([clave, v]) => visibles.has(clave) && tieneValor(v)),
+    );
     this.applied.emit(valores);
   }
 

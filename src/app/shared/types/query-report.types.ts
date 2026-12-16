@@ -16,6 +16,13 @@ export interface QueryReportParameterField {
   required?: boolean;
   /** Ícono de Material Icons de su tarjeta en «Parámetros aplicados». */
   icon: string;
+  /**
+   * Muestra el campo solo cuando otro campo del panel tiene cierto valor
+   * (ej. «Estructura» solo si «Tipo de reporte» = «detallado»). Mientras no se
+   * cumple, el campo no se pinta ni cuenta como obligatorio, y su valor no se
+   * aplica.
+   */
+  visibleWhen?: { field: string; equals: string };
 }
 
 /** Valores aplicados: la fecha (aaaa-mm-dd, como la entrega `siaf-date-time-picker`), el valor elegido o la lista. */
@@ -102,9 +109,22 @@ export interface QueryReportChart {
 export interface QueryReportChartsConfig {
   kpis: QueryReportKpi[];
   charts: QueryReportChart[];
+  /**
+   * Muestra el selector de vista (para que el ícono de gráficas se vea, como el diseño) pero deja el botón de gráficas
+   * bloqueado: no es clickeable y la vista queda siempre en «datos». Útil cuando la vista de gráficas todavía no aplica.
+   */
+  selectorReadonly?: boolean;
 }
 
 export type QueryReportExportFormat = 'excel' | 'csv' | 'pdf';
+
+/** Aviso informativo (tono info) sobre la tabla del resultado. */
+export interface QueryReportResultBanner {
+  title: string;
+  text: string;
+  /** Parte destacada al final del texto (ej. «Descargar todos los reportes PDF»); de solo presentación, no clickeable. */
+  linkText?: string;
+}
 
 /**
  * Configuración de una pantalla «Consultas y reportes» armada con `siaf-query-report-page`: la pantalla solo pasa sus
@@ -124,8 +144,12 @@ export interface QueryReportConfig {
   presetFilters?: QueryReportPresetFilter[];
   /** KPI y gráficos de la vista de gráficas; sin ellos no aparece el selector de vista. */
   charts?: QueryReportChartsConfig;
+  /** Aviso informativo sobre la tabla (ej. «Descarga de diplomas disponible»). */
+  resultBanner?: QueryReportResultBanner;
   /** Nombre de la tabla para el lector de pantalla. */
   tableLabel?: string;
+  /** Formatos del menú «Exportar»; por defecto Excel, CSV y PDF. Ej. `['excel', 'pdf']` para ocultar CSV. */
+  exportFormats?: QueryReportExportFormat[];
   emptyTitle?: string;
   emptyDescription?: string;
 }

@@ -17,7 +17,7 @@ import { SidebarComponent, SidebarNavigation } from '../sidebar/sidebar.componen
 import { CurrentUserService } from '../../core/auth/current-user.service';
 import { PermissionService } from '../../core/auth/permission.service';
 import { ShellNavigationService } from './shell-navigation.service';
-import { ADMIN_MENU_TREE } from '../../shared/utils/process-tree.util';
+import { ADMIN_MENU_TREE, DEFAULT_PROCESS_TREE } from '../../shared/utils/process-tree.util';
 
 /**
  * Armazón de la app autenticada: navbar, sidebar y los paneles flotantes sobre los que vive el router-outlet.
@@ -44,7 +44,7 @@ import { ADMIN_MENU_TREE } from '../../shared/utils/process-tree.util';
   ],
   template: `
     <main class="min-h-screen bg-[var(--sys-color-bg-surfaces-surface-lowest)] text-text">
-      <siaf-navbar class="sticky top-0 z-30 block" [initials]="iniciales()" [userName]="currentUser.name" [officeName]="currentUser.office" (menuClicked)="onNavbarMenuClicked()" />
+      <siaf-navbar class="sticky top-0 z-30 block" [initials]="iniciales()" [userName]="currentUser.name" [officeName]="currentUser.office" [roleName]="currentUser.rol" (menuClicked)="onNavbarMenuClicked()" />
 
       <aside class="fixed bottom-0 left-0 top-14 z-20 hidden lg:block">
         <siaf-sidebar
@@ -69,7 +69,7 @@ import { ADMIN_MENU_TREE } from '../../shared/utils/process-tree.util';
 
       @if (processMenuOpen) {
         <div class="fixed inset-x-0 bottom-0 top-14 z-20 lg:left-16 lg:right-auto" (click)="$event.stopPropagation()">
-          <siaf-process-menu-tree (nodeSelected)="onProcessNodeSelected($event)" />
+          <siaf-process-menu-tree [nodes]="processMenuTree()" (nodeSelected)="onProcessNodeSelected($event)" />
         </div>
       }
 
@@ -140,6 +140,48 @@ export class AppShellComponent implements OnInit {
   get puedeCrear(): boolean {
     return this.permissionService.can('document.create');
   }
+
+  /**
+   * Árbol del menú de procesos según el perfil activo. Se marca `hiddenInMenu`
+   * en las hojas que el rol no debe ver (el nodo sigue en el árbol para las
+   * migas de pan, pero no se pinta en el menú):
+   * - Creador (creator/configurator): oculta «Consultas de la generación de
+   *   reporte APM».
+   * - Visualizador de consultas (consultas_viewer): bajo «Generación de reporte
+   *   APM» solo deja «Consultas…» (ocultando «Configuración» y «Documentos y
+   *   registros») y la vuelve navegable (su pantalla de consultas).
+   * Los demás roles ven el árbol tal cual (Consultas sigue «Próximamente»).
+   */
+  readonly processMenuTree = computed<ProcessMenuNode[]>(() => {
+    const rol = this.permissionService.currentRole();
+    const esVisualizador = rol === 'consultas_viewer';
+
+    let idsOcultos: string[] = [];
+    if (rol === 'creator' || rol === 'configurator') {
+      idsOcultos = ['generacion-reporte-apm-consultas'];
+    } else if (esVisualizador) {
+      idsOcultos = ['generacion-reporte-apm-configuracion', 'generacion-reporte-apm-documentos'];
+    }
+
+    if (idsOcultos.length === 0) {
+      return DEFAULT_PROCESS_TREE;
+    }
+
+    const transformar = (nodes: ProcessMenuNode[]): ProcessMenuNode[] =>
+      nodes.map((node) => {
+        const esConsultasApm = node.id === 'generacion-reporte-apm-consultas';
+        return {
+          ...node,
+          hiddenInMenu: idsOcultos.includes(node.id) ? true : node.hiddenInMenu,
+          // Para el visualizador, la hoja de Consultas deja de ser «Próximamente» y navega a su pantalla.
+          comingSoon: esVisualizador && esConsultasApm ? false : node.comingSoon,
+          moduleRoute: esVisualizador && esConsultasApm ? '/procesos/generacion-reporte-apm/consultas' : node.moduleRoute,
+          children: node.children ? transformar(node.children) : node.children,
+        };
+      });
+
+    return transformar(DEFAULT_PROCESS_TREE);
+  });
 
   activeNavigation: SidebarNavigation = 'Panel';
   processMenuOpen = false;
