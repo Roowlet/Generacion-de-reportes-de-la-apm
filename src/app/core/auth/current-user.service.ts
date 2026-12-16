@@ -5,6 +5,8 @@ export type CurrentUser = {
   name: string;
   /** Nombre legible de la entidad/UE/unidad principal. */
   office: string;
+  /** Rol del perfil activo (ej. «Creador», «Rol visualizador de consultas - Profesional»). */
+  rol?: string | null;
 
   // ── Identificadores ricos (modelo refactor v2) ──
   /** Id (uuid) de la entidad/pliego — para acotar consultas por ámbito propio. */
@@ -55,5 +57,9 @@ export class CurrentUserService {
 
   get office(): string {
     return this._user().office;
+  }
+
+  get rol(): string {
+    return this._user().rol ?? '';
   }
 }

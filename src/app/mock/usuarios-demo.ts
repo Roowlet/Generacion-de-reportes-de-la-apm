@@ -5,6 +5,7 @@ import type { PerfilItem } from '../core/api/auth-api.service';
  *
  * - Juan (creador) administra catálogos y tipos de documento del proceso.
  * - Luis (aprobador) aprueba, observa o rechaza lo verificado.
+ * - Pedro y Ana (visualizador de consultas - Profesional / Entidad) ven únicamente «Consultas de la generación de reporte APM».
  * - Carla tiene los dos perfiles: sirve para mostrar el cambio de perfil desde el menú del usuario.
  *
  * Son datos de ejemplo: no hay contraseñas reales ni se validan contra un servidor.
@@ -41,7 +42,12 @@ const ENTIDAD = {
   entidadAmbitoCodigo: 'GN',
 };
 
-function perfil(id: string, rolCodigo: 'CREADOR' | 'CONFIGURADOR' | 'APROBADOR', rol: string, perfilFuncional: string): PerfilItem {
+function perfil(
+  id: string,
+  rolCodigo: 'CREADOR' | 'CONFIGURADOR' | 'APROBADOR' | 'VISUALIZADOR_CONSULTAS',
+  rol: string,
+  perfilFuncional: string,
+): PerfilItem {
   return { id, ...ENTIDAD, rol, rolCodigo, perfilFuncional };
 }
 
@@ -54,7 +60,12 @@ export const USUARIOS_DEMO: UsuarioDemo[] = [
     apellidoPaterno: 'Perez',
     apellidoMaterno: 'Perez',
     descripcion: 'Creador: administra catálogos y tipos de documento',
-    perfiles: [perfil('perfil-juan-configurador', 'CONFIGURADOR', 'Creador', 'Creador del proceso')],
+    // Taller: perfiles transversales de ejemplo para intercambiar de rol sin cerrar sesión.
+    perfiles: [
+      perfil('perfil-juan-configurador', 'CONFIGURADOR', 'Creador', 'Creador del proceso'),
+      perfil('perfil-juan-profesional', 'VISUALIZADOR_CONSULTAS', 'Rol visualizador de consultas - Profesional', 'Profesional visualizador de consultas'),
+      perfil('perfil-juan-entidad', 'VISUALIZADOR_CONSULTAS', 'Rol visualizador de consultas - Entidad', 'Entidad visualizador de consultas'),
+    ],
   },
   {
     id: 'usr-luis',
@@ -65,6 +76,36 @@ export const USUARIOS_DEMO: UsuarioDemo[] = [
     apellidoMaterno: 'Soto',
     descripcion: 'Aprobador: aprueba, observa o rechaza',
     perfiles: [perfil('perfil-luis-aprobador', 'APROBADOR', 'Aprobador', 'Aprobador de cuentas bancarias')],
+  },
+  {
+    id: 'usr-pedro',
+    dni: '44444444',
+    email: 'pedro.vega@taller.pe',
+    nombres: 'Pedro',
+    apellidoPaterno: 'Vega',
+    apellidoMaterno: 'Luna',
+    descripcion: 'Visualizador de consultas - Profesional',
+    // Taller: perfiles transversales de ejemplo para intercambiar de rol sin cerrar sesión.
+    perfiles: [
+      perfil('perfil-pedro-profesional', 'VISUALIZADOR_CONSULTAS', 'Rol visualizador de consultas - Profesional', 'Profesional visualizador de consultas'),
+      perfil('perfil-pedro-entidad', 'VISUALIZADOR_CONSULTAS', 'Rol visualizador de consultas - Entidad', 'Entidad visualizador de consultas'),
+      perfil('perfil-pedro-creador', 'CONFIGURADOR', 'Creador', 'Creador del proceso'),
+    ],
+  },
+  {
+    id: 'usr-ana',
+    dni: '55555555',
+    email: 'ana.torres@taller.pe',
+    nombres: 'Ana',
+    apellidoPaterno: 'Torres',
+    apellidoMaterno: 'Ríos',
+    descripcion: 'Visualizador de consultas - Entidad',
+    // Taller: perfiles transversales de ejemplo para intercambiar de rol sin cerrar sesión.
+    perfiles: [
+      perfil('perfil-ana-entidad', 'VISUALIZADOR_CONSULTAS', 'Rol visualizador de consultas - Entidad', 'Entidad visualizador de consultas'),
+      perfil('perfil-ana-profesional', 'VISUALIZADOR_CONSULTAS', 'Rol visualizador de consultas - Profesional', 'Profesional visualizador de consultas'),
+      perfil('perfil-ana-creador', 'CONFIGURADOR', 'Creador', 'Creador del proceso'),
+    ],
   },
   {
     id: 'usr-carla',

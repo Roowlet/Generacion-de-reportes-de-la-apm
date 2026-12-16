@@ -3,6 +3,7 @@ export type UserRole =
   | 'configurator'
   | 'reviewer'
   | 'approver'
+  | 'consultas_viewer'
   | 'admin_sistema'
   | 'admin_entidad'
   | 'sin_permisos';
@@ -13,6 +14,7 @@ export const ROL_MAP: Record<string, UserRole> = {
   CONFIGURADOR: 'configurator',
   APROBADOR: 'approver',
   REVISOR: 'reviewer',
+  VISUALIZADOR_CONSULTAS: 'consultas_viewer',
   ADMIN_SISTEMA: 'admin_sistema',
   ADMIN_ENTIDAD: 'admin_entidad',
 };
@@ -68,6 +70,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   configurator: 'Creador',
   reviewer: 'Revisor',
   approver: 'Aprobador',
+  consultas_viewer: 'Rol visualizador de consultas - Profesional',
   admin_sistema: 'Administrador del Sistema',
   admin_entidad: 'Administrador de Entidad',
   sin_permisos: 'Sin permisos asignados'
@@ -99,6 +102,11 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
   reviewer: [
     'document.review', 'document.observe', 'document.read',
     'chart_account.read',
+  ],
+  // Rol de solo consulta: únicamente lee para acceder a las consultas y
+  // reportes del proceso. No crea, edita ni aprueba (sin botón «Crear»).
+  consultas_viewer: [
+    'document.read',
   ],
   approver: [
     'document.approve', 'document.observe', 'document.reject',

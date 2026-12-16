@@ -256,9 +256,14 @@ export class LoginComponent {
       leading: { type: 'avatar', initials: `${u.nombres[0]}${u.apellidoPaterno[0]}` },
     };
   }
-  // Solo el primer usuario queda activo; el resto se muestra deshabilitado.
-  readonly usuariosDemoActivos: ListItem[] = USUARIOS_DEMO.slice(0, 1).map(LoginComponent.toListItem);
-  readonly usuariosDemoInactivos: ListItem[] = USUARIOS_DEMO.slice(1).map(LoginComponent.toListItem);
+  // DNIs de los usuarios demo seleccionables; el resto se muestra deshabilitado.
+  private static readonly DNIS_ACTIVOS = new Set(['11111111', '44444444', '55555555']);
+  readonly usuariosDemoActivos: ListItem[] = USUARIOS_DEMO
+    .filter((u) => LoginComponent.DNIS_ACTIVOS.has(u.dni))
+    .map(LoginComponent.toListItem);
+  readonly usuariosDemoInactivos: ListItem[] = USUARIOS_DEMO
+    .filter((u) => !LoginComponent.DNIS_ACTIVOS.has(u.dni))
+    .map(LoginComponent.toListItem);
   readonly usuarioElegido = signal<string | null>(null);
   readonly datosReiniciados = signal(false);
 
